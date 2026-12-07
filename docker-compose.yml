@@ -3,12 +3,12 @@ version: "3.9"
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: assetsup_postgres
+    container_name: nexora_postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${DB_USERNAME:-postgres}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-postgrespassword}
-      POSTGRES_DB: ${DB_NAME:-assetsup_dev}
+      POSTGRES_DB: ${DB_NAME:-nexora_dev}
     ports:
       - "${DB_PORT:-5432}:5432"
     volumes:
@@ -21,7 +21,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: assetsup_redis
+    container_name: nexora_redis
     restart: unless-stopped
     ports:
       - "${REDIS_PORT:-6379}:6379"
@@ -38,7 +38,7 @@ services:
       context: ./backend
       dockerfile: Dockerfile
       target: development
-    container_name: assetsup_backend
+    container_name: nexora_backend
     restart: unless-stopped
     depends_on:
       postgres:
@@ -51,7 +51,7 @@ services:
       DB_PORT: 5432
       DB_USERNAME: ${DB_USERNAME:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:-postgrespassword}
-      DB_NAME: ${DB_NAME:-assetsup_dev}
+      DB_NAME: ${DB_NAME:-nexora_dev}
       REDIS_HOST: redis
       REDIS_PORT: 6379
       JWT_SECRET: ${JWT_SECRET:-dev-secret-key}
@@ -66,7 +66,7 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: assetsup_frontend
+    container_name: nexora_frontend
     restart: unless-stopped
     depends_on:
       - backend

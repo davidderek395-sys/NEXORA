@@ -133,7 +133,7 @@ export default function ScanPage() {
         </div>
 
         <p className="text-center text-xs text-gray-400 mt-6">
-          Powered by AssetsUp
+          Powered by Nexora
         </p>
       </div>
     </div>

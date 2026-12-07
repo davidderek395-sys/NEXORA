@@ -2,7 +2,7 @@
 #![allow(clippy::too_many_arguments)]
 //! # assetsup
 //!
-//! The primary AssetsUp asset registry.
+//! The primary Nexora asset registry.
 //!
 //! Assets are registered by authorized registrars, owned by an `Address`, and
 //! can be transferred, retired, tokenized into fractional shares, leased,

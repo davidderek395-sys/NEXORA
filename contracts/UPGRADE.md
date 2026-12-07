@@ -6,16 +6,16 @@ What happens when a contract needs to change after it holds real data ([SC-49]).
 
 | Contract | Posture | Entrypoint |
 |---|---|---|
-| `assetsup` | **Upgradeable** | `upgrade(new_wasm_hash)`, `migrate()` |
+| `assetsup` (registry) | **Upgradeable** | `upgrade(new_wasm_hash)`, `migrate()` |
 | `contrib` | Immutable — redeploy | — |
 | `multisig-wallet` | Immutable — redeploy | — |
 | `multisig-transfer` | Immutable — redeploy | — |
 | `asset-maintenance` | Immutable — redeploy | — |
 
-`assetsup` is upgradeable because it is the asset registry. Redeploying it
-means a new contract id and either abandoning every ownership record or
-manually re-importing them — the one dataset in this system you cannot
-recreate.
+The registry contract is upgradeable because it holds the authoritative asset
+ledger. Redeploying it means a new contract id and either abandoning every
+ownership record or manually re-importing them — the one dataset in this system
+you cannot recreate.
 
 The other four are left immutable **for now**, deliberately rather than by
 omission. Each is either a workflow contract whose state can be rebuilt
@@ -26,9 +26,9 @@ any of them upgradeable is a decision to take on its own, not a default.
 
 ## The trade
 
-Upgradeability means **a compromised admin key can replace `assetsup` with
-arbitrary code**, including code that reassigns every asset. That is a larger
-blast radius than any other admin power in the system.
+Upgradeability means **a compromised admin key can replace the registry contract
+with arbitrary code**, including code that reassigns every asset. That is a
+larger blast radius than any other admin power in the system.
 
 Mitigations in place:
 
@@ -47,7 +47,7 @@ Replacing the WASM does **not** touch storage. The old bytes stay exactly where
 they are and are decoded by the new code — which is precisely how upgrades lose
 data, silently, when a stored type changed shape.
 
-`assetsup` records the layout version its stored data conforms to:
+The registry contract records the layout version its stored data conforms to:
 
 - `upgrade::CURRENT_VERSION` — the layout **this build** expects.
 - `DataKey::StorageVersion` — the layout **the stored data** currently uses.
@@ -191,7 +191,6 @@ this runbook on testnet before it is run anywhere else.
 
 `contrib` no longer exposes the duplicate alias entrypoints `add_registrar`,
 `remove_registrar` and `get_total_asset_count`. Use the canonical names, which
-match `assetsup`: `add_authorized_registrar`, `remove_authorized_registrar` and
-`get_total_count`. Any off-chain caller, script or generated client that used an
-alias must switch before upgrading a deployed `contrib` instance.
-
+match the registry contract: `add_authorized_registrar`, `remove_authorized_registrar`
+and `get_total_count`. Any off-chain caller, script or generated client that
+used an alias must switch before upgrading a deployed `contrib` instance.

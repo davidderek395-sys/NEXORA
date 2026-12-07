@@ -44,7 +44,7 @@ export class MailService {
     }
 
     await this.transporter.sendMail({
-      from: this.config.get<string>('MAIL_FROM') ?? 'no-reply@assetsup.local',
+      from: this.config.get<string>('MAIL_FROM') ?? 'no-reply@nexora.app',
       to,
       subject,
       html,

@@ -1,6 +1,6 @@
-# AssetsUp Soroban Contracts
+# Nexora Soroban Contracts
 
-Stellar/Soroban smart contracts backing the AssetsUp asset-management platform.
+Stellar/Soroban smart contracts backing the Nexora asset intelligence platform.
 The workspace holds five crates covering the asset registry, multisig approval
 of high-value transfers, escrow and KYC, and on-chain maintenance history.
 
@@ -8,13 +8,13 @@ of high-value transfers, escrow and KYC, and on-chain maintenance history.
 
 | Crate | Directory | Deployable | Responsibility |
 |---|---|---|---|
-| `assetsup` | [`assetsup/`](assetsup/) | yes | Primary asset registry: registration, ownership transfer, tokenization, dividends, voting, leasing, insurance, detokenization. |
+| `assetsup` (registry) | [`assetsup/`](assetsup/) | yes | Primary asset registry: registration, ownership transfer, tokenization, dividends, voting, leasing, insurance, detokenization. |
 | `contrib` | [`contrib/`](contrib/) | yes | Secondary registry: audit log, emergency pause, insurance, leasing, KYC, price oracle, staking, escrow. |
 | `multisig-wallet` | [`multisig-wallet/`](multisig-wallet/) | yes | General-purpose *m-of-n* wallet: transaction submission, confirmation, execution, owner/threshold governance, emergency freeze. |
 | `multisig-transfer` | [`multisig-transfer/`](multisig-transfer/) | yes | Approval workflow for asset transfers, gated on per-category approval rules. Calls into a registry contract to move ownership. |
 | `asset-maintenance` | [`asset-maintenance/`](asset-maintenance/) | yes | On-chain maintenance history, schedules, warranties, provider registry, and alerts. |
 
-All five build to WASM and are deployable. `assetsup`, `contrib`,
+All five build to WASM and are deployable. The registry (`assetsup`), `contrib`,
 `multisig-wallet`, and `multisig-transfer` additionally declare `crate-type =
 ["lib", "cdylib"]` so they can be imported by integration tests; only
 `asset-maintenance` is `cdylib`-only.
@@ -22,7 +22,7 @@ All five build to WASM and are deployable. `assetsup`, `contrib`,
 Every crate has its own README with an entrypoint table, storage layout,
 emitted events, and error list. Start there.
 
-## How `assetsup` and `contrib` relate
+## How the registry and contrib relate
 
 This is the most common source of confusion in the workspace, because the two
 crates share several module names (`audit`, `insurance`, `lease`).
@@ -31,25 +31,25 @@ They are **two independent contracts, deployed separately, with separate
 storage**. Neither reads the other's state. The overlap is duplicated code, not
 a shared library:
 
-- **`assetsup` is the authoritative asset registry.** It is the larger crate
-  (~8,900 lines), it is the one the backend is expected to treat as the source
+- **The registry (`assetsup` crate) is the authoritative asset ledger.** It is the larger crate
+  (~8,900 lines), it is the one the Nexora backend treats as the source
   of truth for asset identity and ownership, and it is the only one with
   tokenization, dividends, voting, detokenization, and transfer restrictions.
 - **`contrib` is a second, smaller registry** with an audit log, an emergency
   pause, insurance, leasing, KYC, a price oracle, staking, and escrow.
 
 Where a module name appears in both, the implementations have diverged and are
-not interchangeable. `assetsup::insurance` models policies and claims with a
+not interchangeable. The registry's `insurance` models policies and claims with a
 full claim state machine; `contrib::insurance` is a smaller policy/claim store.
 The same holds for `lease` and `audit`.
 
 `contrib` used to carry ~1,670 lines of source that had no `mod` declaration
 and were never compiled — including a `tokenization.rs` that duplicated
-`assetsup`'s and did not even parse. [SC-57] resolved that: the genuine
+the registry's and did not even parse. [SC-57] resolved that: the genuine
 duplicates (tokenization, detokenization, transfer restrictions, and the
 `error.rs` that only served them) were deleted from `contrib` in favor of
-`assetsup`'s versions, and the remaining files (KYC, oracle, staking, escrow —
-capability `assetsup` doesn't have) were rewritten to fit the crate's module
+the registry's versions, and the remaining files (KYC, oracle, staking, escrow —
+capability the registry doesn't have) were rewritten to fit the crate's module
 conventions and wired into `ContribContract`. Every file in `contrib/src/` now
 compiles; see [`contrib/README.md`](contrib/README.md) for its entrypoints.
 
@@ -131,6 +131,6 @@ against that checklist.
 
 ## Conventions
 
-- **Reads that can miss return `Result<_, Error::...NotFound>`** (for example `assetsup::get_asset` and `contrib::get_asset`/`get_asset_info`), never `Option` or a string panic. Reads that cannot miss (lists, counters, flags) return plain values.
+- **Reads that can miss return `Result<_, Error::...NotFound>`** (for example the registry's `get_asset` and `contrib`'s `get_asset`/`get_asset_info`), never `Option` or a string panic. Reads that cannot miss (lists, counters, flags) return plain values.
 - **Failures are typed.** Production code uses the crate's `contracterror` enum (`handle_error` or `Result`), never `panic!("...")`; `scripts/check-no-unwrap.sh` enforces it for `contrib` and `asset-maintenance`.
 - **Every contract exposes `initialize`** and fails a second call with `AlreadyInitialized`.

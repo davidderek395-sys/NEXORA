@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'crypto';
 
-export const IBINOLA_WEBHOOK_SIGNATURE_HEADER = 'X-AssetsUp-Signature';
-export const IBINOLA_WEBHOOK_TIMESTAMP_HEADER = 'X-AssetsUp-Timestamp';
+export const IBINOLA_WEBHOOK_SIGNATURE_HEADER = 'X-Nexora-Signature';
+export const IBINOLA_WEBHOOK_TIMESTAMP_HEADER = 'X-Nexora-Timestamp';
 export const IBINOLA_WEBHOOK_SIGNATURE_PREFIX = 'sha256=';
 export const DEFAULT_WEBHOOK_TOLERANCE_SECONDS = 300;
 

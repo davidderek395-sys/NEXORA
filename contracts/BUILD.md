@@ -43,7 +43,7 @@ before any `stellar contract optimize` pass.
 
 | Contract | Before | After | Change |
 |---|---:|---:|---:|
-| `assetsup` | 162,775 | 103,140 | **−36.6%** |
+| `assetsup` (registry) | 162,775 | 103,140 | **−36.6%** |
 | `contrib` | 79,282 | 47,758 | **−39.8%** |
 | `multisig_wallet` | 74,214 | 43,157 | **−41.8%** |
 | `asset_maintenance` | 65,756 | 23,421 | **−64.4%** |
@@ -51,7 +51,7 @@ before any `stellar contract optimize` pass.
 | **Total** | **440,636** | **249,183** | **−43.4%** |
 
 `asset-maintenance` gains the most because it was carrying the most
-monomorphized code that `lto` could collapse. `assetsup` remains the largest by
+monomorphized code that `lto` could collapse. The registry contract (`assetsup`) remains the largest by
 a wide margin and is the crate to watch against the deployment limit — it is
 the subject of the split assessment in [SC-46].
 
@@ -126,7 +126,7 @@ Measured when this landed:
 |---|---:|---:|
 | `multisig-wallet` | 94% | 90% |
 | `asset-maintenance` | 76% | 70% |
-| `assetsup` | 74% | 70% |
+| `assetsup` (registry) | 74% | 70% |
 | `contrib` | 38% | 35% |
 | `multisig_transfer` | 0% | exempt |
 | **Workspace** | **67%** | **65%** |
@@ -186,7 +186,7 @@ The `interface` CI job builds the WASM, then:
 Both scripts need the Stellar CLI on `PATH`.
 ## Rustdoc on public entrypoints
 
-The `#[contractimpl]` blocks of `assetsup`, `contrib` and `asset-maintenance`
+The `#[contractimpl]` blocks of the registry (`assetsup`), `contrib` and `asset-maintenance`
 carry `#[warn(missing_docs)]`, so every public entrypoint needs a doc comment
 saying what it does and, where it applies, who must authorize, which errors it
 returns and which event it emits. The `docs` CI job runs

@@ -50,7 +50,7 @@ export default function ResetPasswordPage() {
   if (!token) {
     return (
       <>
-        <h2 className="text-xl font-semibold text-gray-900 mb-1">Reset Password</h2>
+        <h2 className="text-xl font-semibold text-[hsl(var(--foreground))] mb-1">Reset Password</h2>
         <p className="text-sm text-red-500 bg-red-50 border border-red-200 rounded-lg px-3 py-3 mt-4">
           No reset token found. Please request a new password reset link.
         </p>
@@ -61,7 +61,7 @@ export default function ResetPasswordPage() {
   if (success) {
     return (
       <>
-        <h2 className="text-xl font-semibold text-gray-900 mb-1">Password Reset</h2>
+        <h2 className="text-xl font-semibold text-[hsl(var(--foreground))] mb-1">Password Reset</h2>
         <div className="bg-green-50 border border-green-200 rounded-lg px-3 py-4 text-sm text-green-700 mt-4">
           Your password has been reset successfully. Redirecting to login...
         </div>
@@ -71,8 +71,8 @@ export default function ResetPasswordPage() {
 
   return (
     <>
-      <h2 className="text-xl font-semibold text-gray-900 mb-1">Reset your password</h2>
-      <p className="text-sm text-gray-500 mb-6">Enter a new password for your account.</p>
+      <h2 className="text-xl font-semibold text-[hsl(var(--foreground))] mb-1">Reset your password</h2>
+      <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6">Enter a new password for your account.</p>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <Input id="password" label="New password" type="password" placeholder="********" autoComplete="new-password" {...register('password')} error={errors.password?.message} />
         <Input id="confirmPassword" label="Confirm new password" type="password" placeholder="********" autoComplete="new-password" {...register('confirmPassword')} error={errors.confirmPassword?.message} />

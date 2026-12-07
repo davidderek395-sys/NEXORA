@@ -8,7 +8,7 @@ describe('StorageService path safety', () => {
   let StorageService: typeof import('./storage.service').StorageService;
 
   beforeEach(async () => {
-    root = await fs.mkdtemp(path.join(os.tmpdir(), 'assetsup-storage-'));
+    root = await fs.mkdtemp(path.join(os.tmpdir(), 'nexora-storage-'));
     process.env.STORAGE_ROOT = path.join(root, 'uploads');
     jest.resetModules();
     ({ StorageService } = await import('./storage.service'));

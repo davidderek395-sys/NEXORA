@@ -1,0 +1,17 @@
+<svg width="240" height="48" viewBox="0 0 240 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+  <!-- Icon mark -->
+  <path d="M24 2.4L43.2 13.2V34.8L24 45.6L4.8 34.8V13.2L24 2.4Z" fill="url(#bg)"/>
+  <path d="M24 6L39.6 15V33L24 42L8.4 33V15L24 6Z" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+  <path d="M15.6 33.6V14.4L32.4 33.6V14.4" stroke="white" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="15.6" cy="14.4" r="2.4" fill="white" fill-opacity="0.9"/>
+  <circle cx="32.4" cy="33.6" r="2.4" fill="white" fill-opacity="0.9"/>
+  <circle cx="32.4" cy="14.4" r="2.4" fill="white" fill-opacity="0.9"/>
+  <!-- Wordmark -->
+  <text x="58" y="32" font-family="system-ui,-apple-system,sans-serif" font-size="22" font-weight="700" letter-spacing="3" fill="#0F1629">NEXORA</text>
+</svg>

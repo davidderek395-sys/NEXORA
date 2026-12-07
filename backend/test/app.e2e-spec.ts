@@ -11,7 +11,7 @@ process.env.DB_HOST ??= 'localhost';
 process.env.DB_PORT ??= '5432';
 process.env.DB_USERNAME ??= 'postgres';
 process.env.DB_PASSWORD ??= 'postgres';
-process.env.DB_DATABASE ??= 'assetsup_test';
+process.env.DB_DATABASE ??= 'nexora_test';
 
 // Imported after the env defaults above so AppModule reads them.
 // eslint-disable-next-line import/first

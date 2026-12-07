@@ -22,6 +22,7 @@ import {
   Store,
 } from "lucide-react";
 import { useAuthStore } from "@/store/auth.store";
+import { NexoraIcon } from "@/components/ui/nexora-logo";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -75,45 +76,29 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   // Focus trap when drawer is open on mobile
   useEffect(() => {
     if (!open) return;
-
-    // Move focus to the close button when drawer opens
     closeButtonRef.current?.focus();
-
     const aside = asideRef.current;
     if (!aside) return;
-
     const focusableSelectors = [
       "a[href]",
       "button:not([disabled])",
       "input:not([disabled])",
       "[tabindex]:not([tabindex='-1'])",
     ].join(", ");
-
     const focusableElements = Array.from(
       aside.querySelectorAll<HTMLElement>(focusableSelectors),
     );
     const firstFocusable = focusableElements[0];
     const lastFocusable = focusableElements[focusableElements.length - 1];
-
     const trapFocus = (e: KeyboardEvent) => {
       if (e.key !== "Tab") return;
-      if (focusableElements.length === 0) {
-        e.preventDefault();
-        return;
-      }
+      if (focusableElements.length === 0) { e.preventDefault(); return; }
       if (e.shiftKey) {
-        if (document.activeElement === firstFocusable) {
-          e.preventDefault();
-          lastFocusable.focus();
-        }
+        if (document.activeElement === firstFocusable) { e.preventDefault(); lastFocusable.focus(); }
       } else {
-        if (document.activeElement === lastFocusable) {
-          e.preventDefault();
-          firstFocusable.focus();
-        }
+        if (document.activeElement === lastFocusable) { e.preventDefault(); firstFocusable.focus(); }
       }
     };
-
     document.addEventListener("keydown", trapFocus);
     return () => document.removeEventListener("keydown", trapFocus);
   }, [open]);
@@ -125,9 +110,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
     } else {
       document.body.style.overflow = "";
     }
-    return () => {
-      document.body.style.overflow = "";
-    };
+    return () => { document.body.style.overflow = ""; };
   }, [open]);
 
   const handleLogout = async () => {
@@ -140,7 +123,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
       {/* Mobile overlay */}
       {open && (
         <div
-          className="fixed inset-0 bg-black/40 z-20 lg:hidden"
+          className="fixed inset-0 bg-black/50 z-20 lg:hidden backdrop-blur-sm"
           onClick={onClose}
           aria-hidden="true"
         />
@@ -153,40 +136,24 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         aria-label="Main navigation"
         aria-hidden={!open ? "true" : undefined}
         className={clsx(
-          "fixed left-0 top-0 h-full w-60 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700 flex flex-col z-30 transition-transform duration-200",
-          // Safe-area inset for notched devices
+          "fixed left-0 top-0 h-full w-60 flex flex-col z-30 transition-transform duration-200",
+          "bg-[hsl(228,39%,7%)] border-r border-white/[0.06]",
           "pb-[env(safe-area-inset-bottom)]",
           "lg:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
         )}
       >
         {/* Logo + Close button */}
-        <div className="flex items-center justify-between px-5 py-5 border-b border-gray-100">
+        <div className="flex items-center justify-between px-5 py-5 border-b border-white/[0.06]">
           <div className="flex items-center gap-2.5">
-            <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-gray-900">
-              <svg
-                className="w-4 h-4 text-white"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
-                />
-              </svg>
-            </div>
-            <span className="font-semibold text-gray-900 text-sm">AssetsUp</span>
+            <NexoraIcon size={30} />
+            <span className="font-bold tracking-tight text-white text-sm">NEXORA</span>
           </div>
-          {/* Close button - visible on mobile; min 44×44 touch target */}
           <button
             ref={closeButtonRef}
             onClick={onClose}
             aria-label="Close navigation menu"
-            className="lg:hidden flex items-center justify-center w-11 h-11 -mr-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition-colors"
+            className="lg:hidden flex items-center justify-center w-11 h-11 -mr-2 text-white/40 hover:text-white/80 rounded-lg hover:bg-white/10 transition-colors"
           >
             <X size={18} />
           </button>
@@ -202,14 +169,17 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={clsx(
-                  // Min 44px height touch target
                   "flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-sm font-medium transition-colors",
                   active
-                    ? "bg-gray-100 text-gray-900"
-                    : "text-gray-500 hover:text-gray-900 hover:bg-gray-50",
+                    ? "bg-[hsl(243,75%,59%)]/20 text-white"
+                    : "text-white/50 hover:text-white hover:bg-white/[0.06]",
                 )}
               >
-                <Icon size={17} aria-hidden="true" />
+                <Icon
+                  size={17}
+                  aria-hidden="true"
+                  className={active ? "text-[hsl(243,75%,70%)]" : ""}
+                />
                 {label}
               </Link>
             );
@@ -217,15 +187,15 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         </nav>
 
         {/* Bottom: Notifications + Settings + Logout */}
-        <div className="px-3 py-4 border-t border-gray-100 space-y-0.5">
+        <div className="px-3 py-4 border-t border-white/[0.06] space-y-0.5">
           <Link
             href="/notifications"
             aria-current={pathname === "/notifications" ? "page" : undefined}
             className={clsx(
               "flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-sm font-medium transition-colors",
               pathname === "/notifications"
-                ? "bg-gray-100 text-gray-900"
-                : "text-gray-500 hover:text-gray-900 hover:bg-gray-50",
+                ? "bg-[hsl(243,75%,59%)]/20 text-white"
+                : "text-white/50 hover:text-white hover:bg-white/[0.06]",
             )}
           >
             <Bell size={17} aria-hidden="true" />
@@ -237,8 +207,8 @@ export function Sidebar({ open, onClose }: SidebarProps) {
             className={clsx(
               "flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-sm font-medium transition-colors",
               pathname.startsWith("/settings")
-                ? "bg-gray-100 text-gray-900"
-                : "text-gray-500 hover:text-gray-900 hover:bg-gray-50",
+                ? "bg-[hsl(243,75%,59%)]/20 text-white"
+                : "text-white/50 hover:text-white hover:bg-white/[0.06]",
             )}
           >
             <Settings size={17} aria-hidden="true" />
@@ -246,7 +216,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
           </Link>
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-sm font-medium text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition-colors"
+            className="w-full flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-sm font-medium text-white/50 hover:text-white hover:bg-white/[0.06] transition-colors"
           >
             <LogOut size={17} aria-hidden="true" />
             Logout

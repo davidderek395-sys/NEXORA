@@ -11,7 +11,7 @@ This document is the allocation table ([SC-45]).
 
 Before this change every crate numbered from 1 independently:
 
-| Code | `assetsup` | `contrib` | `multisig-wallet` | `multisig-transfer` |
+| Code | Registry (`assetsup`) | `contrib` | `multisig-wallet` | `multisig-transfer` |
 |---:|---|---|---|---|
 | 1 | `AlreadyInitialized` | `AlreadyInitialized` | `AlreadyInitialized` | **`NotInitialized`** |
 | 2 | `AdminNotFound` | `AdminNotFound` | **`NotInitialized`** | **`Unauthorized`** |
@@ -31,7 +31,7 @@ codes, and every contract uses those rather than declaring its own.
 | Range | Owner |
 |---:|---|
 | 1–99 | **Shared** — cross-cutting errors every contract may return |
-| 100–199 | `assetsup` |
+| 100–199 | Registry (`assetsup` crate) |
 | 200–299 | `contrib` |
 | 300–399 | `multisig-wallet` |
 | 400–499 | `multisig-transfer` |
@@ -44,7 +44,7 @@ would silently misinterpret the new one.
 
 ## Shared errors (1–99)
 
-Defined once in `assetsup::error::shared`, and mirrored at the same numbers by
+Defined once in the registry contract's `error::shared` module, and mirrored at the same numbers by
 every other crate. These are the errors whose meaning is identical everywhere,
 so a caller can handle them without knowing which contract replied.
 
@@ -63,7 +63,7 @@ Note the distinction between codes 1 and 2, which is where the old numbering
 was at its worst: `AlreadyInitialized` and `NotInitialized` previously shared
 code 1 across different contracts.
 
-## `assetsup` (100–199)
+## Registry contract (100–199)
 
 | Block | Concern |
 |---:|---|
@@ -119,7 +119,7 @@ Typed `Error` enum lives in `asset-maintenance/src/error.rs`. Failures use
 
 ```
 code < 100          → shared meaning, safe to handle generically
-100 <= code < 200   → assetsup-specific
+100 <= code < 200   → registry contract (assetsup crate) specific
 200 <= code < 300   → contrib-specific
 300 <= code < 400   → multisig-wallet-specific
 400 <= code < 500   → multisig-transfer-specific

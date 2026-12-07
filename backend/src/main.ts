@@ -52,8 +52,8 @@ async function bootstrap() {
   // Swagger Configuration — only in non-production environments
   if (process.env.NODE_ENV !== 'production') {
     const config = new DocumentBuilder()
-      .setTitle('AssetsUp API')
-      .setDescription('Asset management platform API documentation')
+      .setTitle('Nexora API')
+      .setDescription('Nexora Asset Intelligence Platform — API documentation')
       .setVersion('1.0')
       .addBearerAuth(
         {

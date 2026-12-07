@@ -1,4 +1,4 @@
-# Contributing to AssetsUp
+# Contributing to Nexora
 
 ## Continuous Integration (CI) Pipelines
 
@@ -28,4 +28,4 @@ To enforce CI compliance on `main`:
 
 ### Required Environment Secrets
 
-No repository secrets are required for basic PR validation as test databases run inside GitHub Actions service containers. Deployment pipeline secrets (e.g., `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`) should be added under **Settings** > **Secrets and variables** > **Actions** if extended to continuous deployment.
+No repository secrets are required for basic PR validation — test databases run inside GitHub Actions service containers. Deployment pipeline secrets (e.g. `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`) should be added under **Settings** > **Secrets and variables** > **Actions** if extended to continuous deployment.

@@ -28,8 +28,8 @@ export default function ForgotPasswordPage() {
 
   return (
     <>
-      <h2 className="text-xl font-semibold text-gray-900 mb-1">Reset your password</h2>
-      <p className="text-sm text-gray-500 mb-6">Enter your email and we&apos;ll send you instructions.</p>
+      <h2 className="text-xl font-semibold text-[hsl(var(--foreground))] mb-1">Reset your password</h2>
+      <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6">Enter your email and we&apos;ll send you instructions.</p>
 
       {submitted ? (
         <div className="bg-green-50 border border-green-200 rounded-lg px-3 py-4 text-sm text-green-700">
@@ -60,9 +60,9 @@ export default function ForgotPasswordPage() {
         </form>
       )}
 
-      <p className="text-center text-sm text-gray-500 mt-6">
+      <p className="text-center text-sm text-[hsl(var(--muted-foreground))] mt-6">
         Remember your password?{' '}
-        <Link href="/login" className="font-medium text-gray-900 hover:underline">
+        <Link href="/login" className="font-medium text-[hsl(var(--accent))] hover:underline">
           Sign in
         </Link>
       </p>

@@ -1,12 +1,12 @@
 # Implementation: Issues #1530–#1533
 
-Overlay these files onto `AssetsUp/contracts/`.
+Overlay these files onto `Nexora/contracts/`.
 
-## #1532 – Source of truth (contrib vs assetsup)
+## #1532 – Source of truth (registry contract vs contrib)
 - `contracts/SPLIT-PLAN.md` now has an explicit ownership table:
-  - **assetsup** owns registry, audit, insurance, lease, tokenization, etc.
+  - **Registry contract** owns registry, audit, insurance, lease, tokenization, etc.
   - **contrib** owns escrow, KYC, staking, oracle (and granular pause for those).
-  - contrib’s audit/insurance/lease are soft-deprecated duplicates — do not extend.
+  - contrib's audit/insurance/lease are soft-deprecated duplicates — do not extend.
 
 ## #1531 – Granular pause
 - `pause.rs`: `Subsystem::{Escrow,Staking,Kyc}`, `pause_subsystem` / `unpause_subsystem` / `is_subsystem_paused`.

@@ -1,29 +1,29 @@
-# AssetsUp
+# Nexora
 
-AssetsUp is an open-source inventory and asset management system built to help organizations register, track, monitor, and manage physical and digital assets across teams, locations, and regions.
+Nexora is an open-source asset intelligence platform built to help organisations register, track, monitor, and manage physical and digital assets across teams, locations, and regions.
 
-The platform is designed for businesses that need visibility and accountability over their assets without relying on fragmented spreadsheets or rigid legacy software. AssetsUp provides a centralized system for asset lifecycle management while remaining flexible enough to adapt to different organizational structures.
+The platform provides a centralised system for asset lifecycle management, giving businesses complete visibility and accountability without relying on fragmented spreadsheets or rigid legacy software. Nexora is flexible enough to adapt to any organisational structure.
 
 ---
 
 ## Motivation
 
-As organizations grow, asset tracking often becomes inconsistent. Equipment is moved between departments, licenses are shared across teams, and assets are duplicated or lost due to poor visibility.
+As organisations grow, asset tracking becomes inconsistent. Equipment moves between departments, licences are shared across teams, and assets are duplicated or lost due to poor visibility.
 
 Common challenges include:
 
 - No single source of truth for asset ownership
-- Limited tracking across branches or countries
+- Limited tracking across branches or regions
 - Manual updates and inconsistent records
 - Difficulty auditing asset usage and history
 
-AssetsUp addresses these issues by offering a structured, auditable system that tracks assets from registration through retirement.
+Nexora addresses these issues with a structured, auditable system that tracks assets from registration through retirement.
 
 ---
 
-## What AssetsUp Provides
+## What Nexora Provides
 
-AssetsUp enables organizations to:
+Nexora enables organisations to:
 
 - Register physical and digital assets
 - Assign assets to departments, users, or locations
@@ -31,57 +31,56 @@ AssetsUp enables organizations to:
 - Maintain asset history and lifecycle events
 - Generate reports for audits and decision-making
 
-The system is designed to scale from small teams to multi-branch organizations.
+The system scales from small teams to multi-branch global organisations.
 
 ---
 
 ## Key Capabilities
 
-- Asset registration and categorization
+- Asset registration and categorisation
 - Department and location-based ownership
 - Asset lifecycle tracking (active, assigned, retired)
 - History and change logs
 - Search and filtering across asset records
 - Role-based access control
+- On-chain tokenisation via Stellar/Soroban
 
 ---
 
 ## System Design
 
-AssetsUp follows a modular architecture:
+Nexora follows a modular architecture:
 
 - A backend API manages asset records and business logic
 - A web interface provides dashboards and management tools
 - A relational database ensures consistency and traceability
-
-This structure allows new asset types and workflows to be introduced without redesigning the core system.
+- Soroban smart contracts power on-chain asset tokenisation
 
 ---
 
-See [docs/onchain-integration.md](docs/onchain-integration.md) for how the backend and frontend relate to the Soroban contracts (configuration, deployment output, error mapping, local testnet setup).
+See [docs/onchain-integration.md](docs/onchain-integration.md) for how the backend and frontend relate to the Soroban contracts.
 
 ## Technology Stack
 
 ### Frontend
 
-- Next.js
+- Next.js 15
 - TypeScript
-- Tailwind CSS
-- react query
-- zustand
-- react hook form
-- zod
-- api client
+- Tailwind CSS v4
+- TanStack Query
+- Zustand
+- React Hook Form + Zod
 
 ### Backend
 
 - NestJS
 - PostgreSQL
 - TypeORM
+- Redis (queue & cache)
 
-### Contract
+### Contracts
 
-- Stellar (rust)
+- Stellar / Soroban (Rust)
 
 ---
 
@@ -89,8 +88,9 @@ See [docs/onchain-integration.md](docs/onchain-integration.md) for how the backe
 
 ### Prerequisites
 
-- Node.js (v18 or newer)
-- PostgreSQL (v14 or newer)
+- Node.js v18 or newer
+- PostgreSQL v14 or newer
+- Redis v7 or newer
 - npm or yarn
 - Git
 
@@ -99,8 +99,8 @@ See [docs/onchain-integration.md](docs/onchain-integration.md) for how the backe
 ### Clone the Repository
 
 ```bash
-git clone https://github.com/your-org/assetsup.git
-cd assetsup
+git clone https://github.com/your-org/nexora.git
+cd nexora
 ```
 
 ---
@@ -112,14 +112,16 @@ cd backend
 npm install
 ```
 
-Create a `.env` file:
+Create a `.env` file (copy from `.env.example`):
 
 ```env
-DATABASE_HOST=localhost
-DATABASE_PORT=5432
-DATABASE_USER=postgres
-DATABASE_PASSWORD=postgres
-DATABASE_NAME=assetsup
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=postgres
+DB_PASSWORD=postgres
+DB_DATABASE=nexora
+JWT_SECRET=your-jwt-secret-at-least-32-chars
+JWT_REFRESH_SECRET=your-refresh-secret-at-least-32-chars
 ```
 
 Run database migrations:
@@ -134,7 +136,7 @@ Start the backend server:
 npm run start:dev
 ```
 
-The backend will be available at `http://localhost:3001`.
+The backend will be available at `http://localhost:6003`. Swagger docs at `http://localhost:6003/api/docs`.
 
 ---
 
@@ -151,13 +153,50 @@ The frontend will be available at `http://localhost:3000`.
 
 #### Frontend environment variables
 
-Validated at startup by `frontend/lib/env.ts`; a missing optional value falls back to the default, an invalid one fails fast with a readable message.
-
 | Variable | Default | Description |
 | --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | `http://localhost:6003/api` | Backend REST API base URL, including `/api` |
-| `NEXT_PUBLIC_WS_URL` | derived from `NEXT_PUBLIC_API_URL` | Socket.IO endpoint for real-time notifications |
-| `NEXT_PUBLIC_STELLAR_NETWORK` | `testnet` | Network the Freighter wallet must use (`testnet` or `mainnet`) |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:6003/api` | Backend REST API base URL |
+| `NEXT_PUBLIC_WS_URL` | derived from `NEXT_PUBLIC_API_URL` | Socket.IO endpoint |
+| `NEXT_PUBLIC_STELLAR_NETWORK` | `testnet` | Freighter wallet network (`testnet` or `mainnet`) |
+
+---
+
+## Quickstart with Docker
+
+```bash
+git clone <repo-url>
+cd nexora
+docker compose up
+```
+
+| Service    | Description                             | Port |
+| ---------- | --------------------------------------- | ---- |
+| `postgres` | Postgres 16, data persisted in a volume | 5432 |
+| `redis`    | Redis 7, data persisted in a volume     | 6379 |
+| `backend`  | NestJS API in watch mode                | 3000 |
+| `frontend` | Next.js frontend                        | 3001 |
+
+Override defaults by creating a `.env` at the repo root:
+
+```bash
+DB_USERNAME=postgres
+DB_PASSWORD=postgrespassword
+DB_NAME=nexora_dev
+JWT_SECRET=dev-secret-key
+```
+
+Stop and reset:
+
+```bash
+docker compose down          # stop containers, keep data
+docker compose down -v       # stop containers and wipe volumes
+```
+
+Build the production backend image:
+
+```bash
+docker build --target production -t nexora-backend ./backend
+```
 
 ---
 
@@ -169,8 +208,6 @@ Validated at startup by `frontend/lib/env.ts`; a missing optional value falls ba
 4. Assign assets to users or departments
 5. Track asset status and history over time
 
-Assets can be updated, transferred, or retired as organizational needs change.
-
 ---
 
 ## Development
@@ -178,7 +215,14 @@ Assets can be updated, transferred, or retired as organizational needs change.
 ### Running Tests
 
 ```bash
-npm run test
+# Backend
+cd backend && npm run test
+
+# Frontend
+cd frontend && npm test
+
+# Frontend E2E
+cd frontend && npm run test:e2e
 ```
 
 ### Linting
@@ -191,74 +235,8 @@ npm run lint
 
 ## Contributing
 
-Contributions are welcome from developers and product engineers.
-
-To contribute:
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the CI pipeline setup and branch protection configuration.
 
 1. Fork the repository
 2. Create a feature branch
 3. Submit a pull request with a clear description of your changes
-
-- Include a **deployment section (Docker / CI)**
-- Write a **more enterprise-focused version** for internal tools
-
-## Quickstart with Docker
-
-The fastest way to get the backend running locally with a matching Postgres 16 and Redis 7 (same versions as CI) is via Docker Compose.
-
-### Prerequisites
-
-- Docker and Docker Compose installed
-
-### Run it
-
-```bash
-git clone <repo-url>
-cd AssetsUp
-docker compose up
-```
-
-This brings up three containers:
-
-| Service    | Description                             | Port |
-| ---------- | --------------------------------------- | ---- |
-| `postgres` | Postgres 16, data persisted in a volume | 5432 |
-| `redis`    | Redis 7, data persisted in a volume     | 6379 |
-| `backend`  | NestJS API in watch mode (`start:dev`)  | 3000 |
-
-No manual Postgres/Redis install or configuration is required — the backend
-container is pre-wired with the same env var names used in
-`.github/workflows/backend-ci.yml` (`DB_HOST`, `DB_PORT`, `DB_USERNAME`,
-`DB_PASSWORD`, `DB_NAME`, `REDIS_HOST`, `REDIS_PORT`, `JWT_SECRET`).
-
-The API will be available at `http://localhost:3000` once all three
-containers report healthy.
-
-### Overriding defaults
-
-Create a `.env` file at the repo root to override any default credentials
-before running `docker compose up`:
-
-```bash
-DB_USERNAME=postgres
-DB_PASSWORD=postgrespassword
-DB_NAME=assetsup_dev
-JWT_SECRET=dev-secret-key
-```
-
-### Stopping / resetting
-
-```bash
-docker compose down          # stop containers, keep data
-docker compose down -v       # stop containers and wipe Postgres/Redis volumes
-```
-
-### Building a production image
-
-The backend `Dockerfile` is multi-stage. `docker compose up` builds the
-`development` target (hot reload). To build the production image used for
-deployment:
-
-```bash
-docker build --target production -t assetsup-backend ./backend
-```

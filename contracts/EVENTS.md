@@ -1,6 +1,6 @@
 # Contract event catalogue
 
-Every event emitted by the AssetsUp contracts, for consumers of the backend
+Every event emitted by the Nexora contracts, for consumers of the backend
 Soroban bridge.
 
 ## Convention
@@ -53,7 +53,7 @@ assert_eq!(name, Symbol::new(&env, "asset_registered"));
 
 ---
 
-## `assetsup`
+## `assetsup` (registry contract)
 
 ### Registry
 

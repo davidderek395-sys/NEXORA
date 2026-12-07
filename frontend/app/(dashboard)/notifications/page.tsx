@@ -124,7 +124,7 @@ export default function NotificationsPage() {
                 <p className="text-xs text-gray-400 mt-1">{new Date(n.createdAt).toLocaleString()}</p>
               </div>
               {!n.isRead && (
-                <div className="w-2 h-2 bg-blue-500 rounded-full flex-shrink-0 mt-2" />
+                <div className="w-2 h-2 bg-[hsl(var(--accent))] rounded-full flex-shrink-0 mt-2" />
               )}
             </div>
           ))

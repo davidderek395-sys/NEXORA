@@ -45,8 +45,8 @@ export default function RegisterPage() {
 
   return (
     <>
-      <h2 className="text-xl font-semibold text-gray-900 mb-1">Create your account</h2>
-      <p className="text-sm text-gray-500 mb-6">Start managing your assets today</p>
+      <h2 className="text-xl font-semibold text-[hsl(var(--foreground))] mb-1">Create your account</h2>
+      <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6">Start managing your assets on Nexora today</p>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
@@ -99,9 +99,9 @@ export default function RegisterPage() {
         </Button>
       </form>
 
-      <p className="text-center text-sm text-gray-500 mt-6">
+      <p className="text-center text-sm text-[hsl(var(--muted-foreground))] mt-6">
         Already have an account?{' '}
-        <Link href="/login" className="font-medium text-gray-900 hover:underline">
+        <Link href="/login" className="font-medium text-[hsl(var(--accent))] hover:underline">
           Sign in
         </Link>
       </p>

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Reproducible deployment of the AssetsUp contract suite.
+# Reproducible deployment of the Nexora contract suite.
 #
 # Handles build -> optimize -> deploy -> initialize -> verify for every
 # deployable contract, and writes the resulting contract ids to

@@ -29,7 +29,7 @@ never shipped. Resolving that meant an explicit call per file:
   second `create_escrow` call could silently overwrite an existing one);
   both are fixed. See the entrypoint tables below.
 - **`tokenization.rs`, `detokenization.rs`, and `restrictions.rs` were
-  deleted, not wired in.** All three duplicated capability `assetsup`
+  deleted, not wired in.** All three duplicated capability that the registry contract
   already ships (tokenization, detokenization, and transfer restrictions —
   see the ownership table below), `restrictions.rs` only makes sense
   layered on top of the tokenization data model being deleted alongside it,
@@ -41,7 +41,7 @@ never shipped. Resolving that meant an explicit call per file:
   three files above; once they're gone it has zero callers. `contrib` still
   has no typed errors — see [Errors](#errors) below — and wiring them in
   remains tracked separately in [SC-45], since giving them a numbering that
-  doesn't collide with `assetsup`'s is its own piece of work.
+  doesn't collide with the registry contract's is its own piece of work.
 
 Escrow, insurance, and lease all track *state*, not custody: `escrow` records
 terms and a status (`Active` → `Completed` or `Cancelled`, never both), but —
@@ -49,16 +49,16 @@ like `insurance`'s premiums and `lease`'s rent and deposit — does not call a
 token contract to move the `amount`. Wiring in real token custody is a
 separate, larger change.
 
-## Relationship to `assetsup`
+## Relationship to the registry contract
 
-`contrib` and `assetsup` are **two independent contracts with separate storage**.
+`contrib` and the Nexora registry contract are **two independent contracts with separate storage**.
 Neither reads the other's state, and neither calls the other. Three module
 names still appear in both (`audit`, `insurance`, `lease`) but the
 implementations have diverged and are **not** interchangeable.
 
 What each crate actually ships today:
 
-| Concern | `assetsup` | `contrib` |
+| Concern | Registry (`assetsup` crate) | `contrib` |
 |---|---|---|
 | Asset registry | ✅ authoritative | ✅ separate copy |
 | Emergency pause | partial | ✅ dedicated `pause` module |
@@ -127,7 +127,7 @@ true of the compiled contract, not just the source tree.
 | `add_authorized_registrar` | `caller, registrar` | `()` | `caller` |
 | `remove_authorized_registrar` | `caller, registrar` | `()` | `caller` |
 
-Unlike `assetsup`, these entrypoints **do** call `require_auth()` on the acting
+Unlike the registry contract, these entrypoints **do** call `require_auth()` on the acting
 address. `contrib` is the correct reference implementation for authorization in
 this workspace.
 
@@ -207,7 +207,7 @@ terms; this module does not itself move token balances.
 
 There is no tokenization, dividends, voting, detokenization, or
 transfer-restriction support in `contrib` — that capability belongs to
-`assetsup` (see the ownership table above).
+the registry contract (see the ownership table above).
 
 ## Events
 
@@ -235,7 +235,7 @@ string rather than a `contracterror` a caller can match on. A prior draft of
 typed errors (`error.rs`) existed but was never wired in and served only the
 tokenization/detokenization/restrictions files removed in [SC-57]; it was
 deleted rather than kept as more dead code. Introducing typed errors for the
-whole crate — with a numbering that doesn't collide with `assetsup`'s, where
+whole crate — with a numbering that doesn't collide with the registry contract's, where
 code 5 is `Unauthorized` but `BranchAlreadyExists` here — is tracked in
 [SC-45].
 

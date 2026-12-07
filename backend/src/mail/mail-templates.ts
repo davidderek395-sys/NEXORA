@@ -24,7 +24,7 @@ export function escapeHtml(value: unknown): string {
 
 /** Collapses newlines so a value can't inject extra headers via the subject. */
 export function singleLine(value: unknown): string {
-  return String(value).replace(/[\r\n  ]+/g, ' ').trim();
+  return String(value).replace(/[\r\n]+/g, ' ').trim();
 }
 
 const field = (value: unknown, fallback: string): string =>
@@ -40,15 +40,15 @@ export function renderTemplate(
   context: Record<string, unknown>,
 ): RenderedMail {
   const layout = (title: string, body: string) =>
-    `<div style="font-family:sans-serif"><h2>${escapeHtml(title)}</h2>${body}<hr/><small>AssetsUp</small></div>`;
+    `<div style="font-family:sans-serif"><h2>${escapeHtml(title)}</h2>${body}<hr/><small>Nexora</small></div>`;
 
   switch (template) {
     case 'welcome': {
       const name = field(context.name, 'there');
       return {
-        subject: 'Welcome to AssetsUp',
+        subject: 'Welcome to Nexora',
         html: layout('Welcome', `<p>Hi ${escapeHtml(name)}, your account is ready.</p>`),
-        text: `Hi ${name}, your account is ready.\n\nAssetsUp`,
+        text: `Hi ${name}, your account is ready.\n\nNexora`,
       };
     }
     case 'transfer-decision': {
@@ -60,7 +60,7 @@ export function renderTemplate(
           'Transfer decision',
           `<p>Your transfer request for <b>${escapeHtml(assetName)}</b> was <b>${escapeHtml(decision)}</b>.</p>`,
         ),
-        text: `Your transfer request for ${assetName} was ${decision}.\n\nAssetsUp`,
+        text: `Your transfer request for ${assetName} was ${decision}.\n\nNexora`,
       };
     }
     case 'warranty-expiring': {
@@ -72,7 +72,7 @@ export function renderTemplate(
           'Warranty expiring',
           `<p>The warranty for <b>${escapeHtml(assetName)}</b> expires on ${escapeHtml(expiresOn)}.</p>`,
         ),
-        text: `The warranty for ${assetName} expires on ${expiresOn}.\n\nAssetsUp`,
+        text: `The warranty for ${assetName} expires on ${expiresOn}.\n\nNexora`,
       };
     }
   }

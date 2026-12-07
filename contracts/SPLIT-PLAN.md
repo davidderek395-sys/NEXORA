@@ -1,17 +1,17 @@
-# Splitting `assetsup`: assessment and migration plan
+# Splitting the registry contract: assessment and migration plan
 
 Assessment for [SC-46]. **No code is moved by this change.** The issue asks for
 a plan agreed before implementation, and that is what this is.
 
 ## The numbers, corrected
 
-The issue describes `assetsup` as "8,894 lines across 33 files". That figure
+The issue describes the registry (`assetsup` crate) as "8,894 lines across 33 files". That figure
 counts tests. The split-relevant number is smaller:
 
 | | Files | Lines |
 |---|---:|---:|
-| `assetsup` contract source | 13 | 3,504 |
-| `assetsup` tests | 22 | 6,238 |
+| Registry contract source | 13 | 3,504 |
+| Registry tests | 22 | 6,238 |
 | **Total** | **35** | **9,742** |
 
 So the contract itself is ~3,500 lines, not ~8,900. Two thirds of the crate is
@@ -39,13 +39,13 @@ Contract source by module:
 
 ## Recommendation
 
-**Do not split `assetsup` into multiple contracts yet.** Resolve the
-`assetsup`/`contrib` duplication first, then reassess against a measured WASM
+**Do not split the registry contract into multiple contracts yet.** Resolve the
+registry/`contrib` duplication first, then reassess against a measured WASM
 size problem rather than an assumed one.
 
 The reasoning:
 
-1. **There is no size emergency.** `assetsup` builds to 103 KB with the
+1. **There is no size emergency.** The registry builds to 103 KB with the
    hardened release profile from [SC-37], down from 163 KB. That is
    comfortably inside Soroban's limits. Splitting to solve a size problem that
    is not currently binding trades a real cost for a speculative benefit.
@@ -58,11 +58,11 @@ The reasoning:
    authorization *within a single contract*. Adding trust boundaries before
    that class of bug is under control makes things worse, not better.
 
-3. **The real coupling problem is `assetsup` versus `contrib`, not
-   `assetsup`'s internals.** Two contracts implement `audit`, `insurance` and
+3. **The real coupling problem is the registry versus `contrib`, not
+   the registry's internals.** Two contracts implement `audit`, `insurance` and
    `lease` differently, and nobody can say which is authoritative. That is a
    correctness and ownership problem today. Module boundaries inside
-   `assetsup` are a code-organization problem, which is much less urgent.
+   the registry are a code-organization problem, which is much less urgent.
 
 4. **Nothing can be upgraded piecemeal regardless.** The issue cites piecemeal
    upgrade as a motivation, but no contract in the workspace exposes an upgrade
@@ -76,26 +76,26 @@ This section freezes the ownership decision so contributors stop guessing.
 
 | Concern | Authoritative crate | Notes |
 |---|---|---|
-| Asset registry, tokenization, dividends, voting, detokenization, transfer restrictions | **`assetsup`** | Full production implementation. |
-| Audit log | **`assetsup`** | `contrib/src/audit.rs` is a legacy duplicate; do not extend it. Prefer `assetsup` APIs from the backend. |
-| Insurance (policy + claim state machine) | **`assetsup`** | `contrib`'s insurance is a strict subset kept only for experimental flows; new features land in `assetsup`. |
-| Leasing | **`assetsup`** | Same as insurance — `assetsup` is richer and authoritative. |
-| Emergency / granular pause | **`contrib`** for subsystem pause (escrow/staking/kyc); **`assetsup`** for its own global pause | Pause is local to each deployed contract. |
+| Asset registry, tokenization, dividends, voting, detokenization, transfer restrictions | **Registry (`assetsup`)** | Full production implementation. |
+| Audit log | **Registry (`assetsup`)** | `contrib/src/audit.rs` is a legacy duplicate; do not extend it. Prefer the registry APIs from the backend. |
+| Insurance (policy + claim state machine) | **Registry (`assetsup`)** | `contrib`'s insurance is a strict subset kept only for experimental flows; new features land in the registry. |
+| Leasing | **Registry (`assetsup`)** | Same as insurance — the registry is richer and authoritative. |
+| Emergency / granular pause | **`contrib`** for subsystem pause (escrow/staking/kyc); **Registry** for its own global pause | Pause is local to each deployed contract. |
 | Escrow, KYC, staking, oracle | **`contrib`** | These modules are unique to `contrib` and are the source of truth for asset-finance flows. |
 
 ### Rules going forward
 
-1. **Do not add features to `contrib`'s audit / insurance / lease modules.** Treat them as soft-deprecated mirrors. Bug fixes that also exist in `assetsup` must be applied to `assetsup` first.
+1. **Do not add features to `contrib`'s audit / insurance / lease modules.** Treat them as soft-deprecated mirrors. Bug fixes that also exist in the registry must be applied to the registry first.
 2. **New escrow, staking, KYC, or oracle work belongs in `contrib`.**
-3. Shared types that both crates need should move into a future `assetsup-types` lib crate (see migration sequence below), not be copy-pasted again.
-4. Backend and integrators must call **`assetsup`** for registry / insurance / lease / audit, and **`contrib`** for escrow / staking / KYC / oracle.
+3. Shared types that both crates need should move into a future `nexora-types` lib crate (see migration sequence below), not be copy-pasted again.
+4. Backend and integrators must call **the registry** for registry / insurance / lease / audit, and **`contrib`** for escrow / staking / KYC / oracle.
 
 The earlier assessment that most of `contrib` was uncompiled is **obsolete**: `lib.rs` now declares `escrow`, `kyc`, `oracle`, and `staking`, and those modules ship. The duplication that remains is specifically audit / insurance / lease.
 
 
 ## What to do first: resolve the duplication
 
-`assetsup` and `contrib` are independent contracts with separate storage that
+The registry and `contrib` are independent contracts with separate storage that
 share several module names. The overlap is duplicated code, not a shared
 library.
 
@@ -109,26 +109,26 @@ oracle, and no typed errors, despite the source files sitting right there.
 
 That reframes the whole question. The overlap is much smaller than it appears:
 
-| Concern | `assetsup` | `contrib` (compiled) | Proposed owner |
+| Concern | Registry (`assetsup`) | `contrib` (compiled) | Proposed owner |
 |---|---|---|---|
-| Asset registry | ✅ richer | ✅ separate copy | **`assetsup`** — it is the authoritative registry |
-| Audit log | ✅ | ✅ | **`assetsup`** |
-| Insurance | ✅ full claim state machine | smaller policy/claim store | **`assetsup`** — `contrib`'s is a strict subset |
-| Leasing | ✅ richer lifecycle | check-in/cancel only | **`assetsup`** — same |
-| Emergency pause | ✅ (now full coverage, [SC-47]) | ✅ dedicated module | **`assetsup`** |
-| Tokenization, dividends, voting, detokenization | ✅ | ❌ dead files | **`assetsup`** |
+| Asset registry | ✅ richer | ✅ separate copy | **Registry** — it is the authoritative ledger |
+| Audit log | ✅ | ✅ | **Registry** |
+| Insurance | ✅ full claim state machine | smaller policy/claim store | **Registry** — `contrib`'s is a strict subset |
+| Leasing | ✅ richer lifecycle | check-in/cancel only | **Registry** — same |
+| Emergency pause | ✅ (now full coverage, [SC-47]) | ✅ dedicated module | **Registry** |
+| Tokenization, dividends, voting, detokenization | ✅ | ❌ dead files | **Registry** |
 | Escrow, KYC, staking, oracle | — | ❌ dead files | **Undecided** — see below |
 
-For every concern that actually ships in both, `assetsup`'s implementation is
+For every concern that actually ships in both, the registry's implementation is
 the superset. There is no case where `contrib`'s compiled version is the better
 one to keep.
 
 ### Proposed resolution
 
 1. **Decide what `contrib` is for.** Two honest options:
-   - *Delete it.* Everything it compiles today, `assetsup` already does better.
+   - *Delete it.* Everything it compiles today, the registry already does better.
    - *Make it the second contract it was evidently meant to be* by wiring in
-     escrow, KYC, staking and the oracle — the capabilities `assetsup` genuinely
+     escrow, KYC, staking and the oracle — the capabilities the registry genuinely
      lacks. This needs a security review of code that has never compiled;
      `tokenization.rs` does not even parse as valid contract code.
 
@@ -139,7 +139,7 @@ one to keep.
    every reader so far, including the issue that prompted this assessment, has
    assumed `contrib` owns escrow and KYC.
 
-3. **Only then** reassess splitting `assetsup`.
+3. **Only then** reassess splitting the registry.
 
 ## If the split does go ahead
 
@@ -169,7 +169,7 @@ insurance, and leasing.
 
 ### Shared types
 
-Extract into a `assetsup-types` library crate (`crate-type = ["lib"]`, never
+Extract into a `nexora-types` library crate (`crate-type = ["lib"]`, never
 deployed) rather than duplicating: `AssetStatus`, `AssetType`, `ActionType`,
 `CustomAttribute`, and the shared error range 1–99 from
 [`ERRORS.md`](ERRORS.md). The error allocation already anticipates this — each
@@ -192,12 +192,12 @@ would introduce.
 
 Each step keeps `cargo test --all` green:
 
-1. Extract `assetsup-types`; both crates depend on it. No behaviour change.
-2. Create `assetsup-insurance` with the registry address stored at init. Move
+1. Extract `nexora-types`; both crates depend on it. No behaviour change.
+2. Create `nexora-insurance` with the registry address stored at init. Move
    `insurance.rs` **and its tests** together.
 3. Add the cross-contract read and integration tests covering the seam
    (registry → insurance), building on [SC-51].
-4. Remove insurance entrypoints from `assetsup`. **This is the breaking step** —
+4. Remove insurance entrypoints from the registry. **This is the breaking step** —
    it changes the deployed ABI, so it needs the upgrade story from [SC-49] to
    exist first, or a coordinated redeploy.
 5. Repeat for leasing.
@@ -217,6 +217,6 @@ until there is a size problem worth solving.
 1. Delete `contrib`, or wire in its dead modules? Everything else waits on this.
 2. Is 103 KB actually near a limit you are worried about, or is the size
    concern precautionary?
-3. Does the backend bridge need to treat insurance and leasing as separate
+3. Does the Nexora backend bridge need to treat insurance and leasing as separate
    deployments, or is one contract address simpler for it?
 4. Is there an upgrade story planned ([SC-49])? Step 4 above is blocked on it.

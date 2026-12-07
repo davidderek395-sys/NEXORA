@@ -9,7 +9,7 @@ export const AppDataSource = new DataSource({
   port: parseInt(process.env.DB_PORT || '5432', 10),
   username: process.env.DB_USERNAME || 'postgres',
   password: process.env.DB_PASSWORD || 'postgres',
-  database: process.env.DB_DATABASE || 'assetsup',
+  database: process.env.DB_DATABASE || 'nexora',
   synchronize: false,
   logging: process.env.NODE_ENV === 'development',
   entities: ['src/**/*.entity{.ts,.js}'],

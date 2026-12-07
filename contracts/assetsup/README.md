@@ -1,13 +1,13 @@
-# `assetsup`
+# `assetsup` (Nexora registry contract)
 
-The primary asset registry. Assets are registered by authorized registrars,
+The primary asset registry for the Nexora platform. Assets are registered by authorized registrars,
 owned by an address, and can be transferred, retired, tokenized into fractional
 shares, leased, insured, voted on, and finally detokenized.
 
 Contract type: `AssetUpContract`. Deployable (`crate-type = ["lib", "cdylib"]`).
 
 This is the largest crate in the workspace (~8,900 lines across 33 files). See
-[`../README.md`](../README.md#how-assetsup-and-contrib-relate) for how it
+[`../README.md`](../README.md#how-the-registry-and-contrib-relate) for how it
 relates to `contrib`, which duplicates several module names. Splitting this
 crate is under discussion in [SC-46].
 
@@ -238,7 +238,7 @@ for the workspace-wide event catalogue.
 
 `Error`, defined in [`src/error.rs`](src/error.rs), follows the workspace
 allocation in [`../ERRORS.md`](../ERRORS.md): shared codes 1–99 mean the same
-thing in every contract, and `assetsup`-specific codes occupy 100–199 (registry
+thing in every contract, and registry-specific codes occupy 100–199 (registry
 100–119, tokenization 120–139, voting 140–149, dividends 150–159, detokenization
 160–169, validation 170–179, leasing and insurance 180–199).
 

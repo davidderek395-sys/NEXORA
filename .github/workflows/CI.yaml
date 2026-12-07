@@ -132,7 +132,7 @@ jobs:
         run: cargo build --locked --all --verbose
 
   # Public contract entrypoints must be documented (auth, errors, events).
-  # `#[warn(missing_docs)]` on the `#[contractimpl]` blocks of assetsup, contrib
+  # `#[warn(missing_docs)]` on the `#[contractimpl]` blocks of the registry, contrib
   # and asset-maintenance turns a missing doc comment into a warning, and
   # `-D warnings` here makes that warning fail the job. `cargo doc` with
   # `-D warnings` additionally fails on broken intra-doc links.

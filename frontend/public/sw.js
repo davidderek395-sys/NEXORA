@@ -1,4 +1,4 @@
-const CACHE_NAME = "assetsup-v1";
+const CACHE_NAME = "nexora-v1";
 const APP_SHELL = ["/dashboard", "/assets", "/manifest.json"];
 
 self.addEventListener("install", (event) => {

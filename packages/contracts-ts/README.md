@@ -1,6 +1,6 @@
 # contracts-ts
 
-Generated TypeScript clients for the AssetsUp Soroban contracts. The contents of
+Generated TypeScript clients for the Nexora Soroban contracts. The contents of
 the per-contract folders are **generated** (not committed) by:
 
 ```bash

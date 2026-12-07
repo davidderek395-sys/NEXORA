@@ -2,7 +2,7 @@
 #![allow(clippy::too_many_arguments)]
 //! # contrib
 //!
-//! A second AssetsUp asset registry carrying the capabilities `assetsup` does
+//! A second Nexora asset registry carrying the capabilities `assetsup` does
 //! not have: escrow, KYC, staking, a price oracle, and a first-class emergency
 //! pause.
 //!

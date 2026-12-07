@@ -36,7 +36,7 @@ export class SorobanService implements OnModuleInit {
           : 'https://soroban-mainnet.stellar.org',
     );
     const contractId = this.configService.get<string>(
-      'ASSETSUP_CONTRACT_ID',
+      'NEXORA_CONTRACT_ID',
       '',
     );
     const secretKey = this.configService.get<string>('STELLAR_SECRET_KEY');
@@ -54,7 +54,7 @@ export class SorobanService implements OnModuleInit {
       );
     } else {
       this.logger.warn(
-        'SorobanService disabled — STELLAR_SECRET_KEY or ASSETSUP_CONTRACT_ID not set',
+        'SorobanService disabled — STELLAR_SECRET_KEY or NEXORA_CONTRACT_ID not set',
       );
     }
   }

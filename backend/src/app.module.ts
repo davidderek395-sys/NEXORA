@@ -104,7 +104,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
         port: configService.get('DB_PORT', 5432),
         username: configService.get('DB_USERNAME', 'postgres'),
         password: configService.get('DB_PASSWORD', 'password'),
-        database: configService.get('DB_DATABASE', 'manage_assets'),
+        database: configService.get('DB_DATABASE', 'nexora'),
         autoLoadEntities: true,
         synchronize: false,
       }),
